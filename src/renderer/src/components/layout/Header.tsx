@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Sun, Moon, Languages, Play, Pause } from 'lucide-react'
+import { Sun, Moon, Languages, Play, Pause, Copy, Check } from 'lucide-react'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 import logoIcon from '@/assets/icons/icons.png'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 export function Header() {
@@ -14,6 +14,7 @@ export function Header() {
   const [proxyLoading, setProxyLoading] = useState(false)
   const [port, setPort] = useState(8080)
   const [host, setHost] = useState('127.0.0.1')
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (!window.electronAPI?.proxy?.onStatusChanged) return
@@ -66,6 +67,17 @@ export function Header() {
   const toggleLanguage = () => {
     setLanguage(language === 'zh-CN' ? 'en-US' : 'zh-CN')
   }
+
+  const copyApiUrl = useCallback(async () => {
+    const url = `http://${host}:${port}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
+  }, [host, port])
 
   return (
     <header className="glass-topbar flex items-center justify-between px-4 drag-region h-12">
@@ -125,16 +137,24 @@ export function Header() {
                     : "bg-[var(--text-dim)]"
               )}
             />
-            <span
+            <button
+              onClick={copyApiUrl}
               className={cn(
-                "text-xs font-medium transition-colors duration-300",
+                "flex items-center gap-1 text-xs font-medium transition-colors duration-300",
+                "hover:opacity-80 cursor-pointer",
                 proxyEnabled
                   ? "text-[var(--accent-primary)]"
                   : "text-[var(--text-muted)]"
               )}
+              title={t('header.copyApiUrl', '复制 API 地址')}
             >
               {host}:{port}
-            </span>
+              {copied ? (
+                <Check className="h-3 w-3 text-[var(--success)]" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
+            </button>
             <button
               onClick={handleToggleProxy}
               disabled={proxyLoading}

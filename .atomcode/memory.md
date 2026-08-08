@@ -1,0 +1,1 @@
+- Chat2API 项目:dev 报 "Error: Electron uninstall" 时,是 electron 二进制缺失(install.js 在 Node v26 下解压静默失败)。修复:用 tar 解压 %LOCALAPPDATA%/electron/Cache 里的 electron-v33.4.11-win32-x64.zip 到 node_modules/electron/dist,并写 path.txt 为 electron.exe。

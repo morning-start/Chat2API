@@ -1,7 +1,8 @@
 {
   "header": {
     "switchToEnglish": "Switch to English",
-    "switchToChinese": "切换到中文"
+    "switchToChinese": "切换到中文",
+    "copyApiUrl": "复制 API 地址"
   },
   "app": {
     "name": "Chat2API",
