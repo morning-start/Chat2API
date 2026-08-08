@@ -20,11 +20,18 @@
 
 已适配：流式对话、非流式对话、多轮会话、会话保存、标题生成、账号级清理对话记录、托管工具调用。
 
-后续验证：官网 Cookie 字段、会话保存接口、模型 ID 升级。
+## Cookie 变更说明（2026-08-08）
+
+Mimo 官网已更新 Cookie 名称：
+- `serviceToken` → `xiaomichatbot_serviceToken`
+- Cookie 值需要用双引号包裹
 
 ## 教程
 
 1. 登录 `aistudio.xiaomimimo.com`。
-2. 打开 DevTools -> Application -> Cookies，复制 `serviceToken`、`userId`、`xiaomichatbot_ph`。
+2. 打开 DevTools -> Application -> Cookies，复制以下三项：
+   - `xiaomichatbot_serviceToken`
+   - `userId`
+   - `xiaomichatbot_ph`
 3. 在供应商管理中添加 Mimo 账号并填写三项凭据。
 4. 使用 `MiMo-V2.5-Pro` 作为首选验证模型。

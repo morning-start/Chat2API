@@ -46,7 +46,7 @@ function mapOAuthCredentials(providerId: string | undefined, credentials: Record
     'qwen-ai': 'tongyi_sso_ticket',
     'zai': 'tongyi_sso_ticket',
     'perplexity': '__Secure-next-auth.session-token',
-    'mimo': 'serviceToken',
+    'mimo': 'xiaomichatbot_serviceToken',
   }
 
   const providerFieldNames: Record<string, string> = {
@@ -91,9 +91,11 @@ function mapOAuthCredentials(providerId: string | undefined, credentials: Record
   if (providerId === 'mimo') {
     const result: Record<string, string> = {}
     // OAuth already returns credentials in correct format (service_token, user_id, ph_token)
-    // Check for final format first
+    // Check for final format first, then new cookie name, then old cookie name
     if (credentials['service_token']) {
       result['service_token'] = credentials['service_token']
+    } else if (credentials['xiaomichatbot_serviceToken']) {
+      result['service_token'] = credentials['xiaomichatbot_serviceToken'].replace(/^"|"$/g, '')
     } else if (credentials['serviceToken']) {
       result['service_token'] = credentials['serviceToken']
     }
@@ -105,7 +107,7 @@ function mapOAuthCredentials(providerId: string | undefined, credentials: Record
     if (credentials['ph_token']) {
       result['ph_token'] = credentials['ph_token']
     } else if (credentials['xiaomichatbot_ph']) {
-      result['ph_token'] = credentials['xiaomichatbot_ph']
+      result['ph_token'] = credentials['xiaomichatbot_ph'].replace(/^"|"$/g, '')
     }
     return result
   }

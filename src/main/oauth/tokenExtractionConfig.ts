@@ -115,7 +115,7 @@ export const TOKEN_EXTRACTION_CONFIGS: Record<ProviderType, TokenExtractionConfi
     tokenSources: [
       {
         type: 'cookie',
-        key: 'serviceToken',
+        key: 'xiaomichatbot_serviceToken',
       },
       {
         type: 'cookie',

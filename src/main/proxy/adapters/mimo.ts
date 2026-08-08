@@ -31,6 +31,7 @@ interface ChatCompletionRequest {
   messages: MimoMessage[]
   stream?: boolean
   temperature?: number
+  previousDialogueId?: string
 }
 
 interface MimoUsage {
@@ -270,6 +271,11 @@ export function buildMimoQuery(messages: MimoMessage[]): string {
   const entries: Array<{ role: string; content: string }> = []
 
   for (const message of messages) {
+    // Skip system messages - Mimo doesn't need them in the query
+    if (message.role === 'system') {
+      continue
+    }
+
     if (message.role === 'assistant' && message.tool_calls && message.tool_calls.length > 0) {
       entries.push({
         role: 'Assistant',
@@ -298,19 +304,16 @@ export function buildMimoQuery(messages: MimoMessage[]): string {
       continue
     }
 
-    const role = message.role === 'system'
-      ? 'System'
-      : message.role === 'assistant'
-        ? 'Assistant'
-        : 'User'
-
+    const role = message.role === 'assistant' ? 'Assistant' : 'User'
     entries.push({ role, content })
   }
 
+  // If only one user message, return just the content
   if (entries.length === 1 && entries[0].role === 'User') {
     return entries[0].content
   }
 
+  // For multi-turn, format as conversation
   return entries.map((entry) => `${entry.role}: ${entry.content}`).join('\n\n')
 }
 
@@ -343,16 +346,16 @@ export class MimoAdapter {
   private buildHeaders(serviceToken: string, userId: string, phToken: string): Record<string, string> {
     return {
       'Content-Type': 'application/json',
-      Cookie: `serviceToken=${serviceToken}; userId=${userId}; xiaomichatbot_ph=${phToken}`,
+      Cookie: `userId=${userId}; xiaomichatbot_serviceToken="${serviceToken}"; xiaomichatbot_ph="${phToken}"`,
       Origin: MIMO_API_BASE,
       Referer: `${MIMO_API_BASE}/`,
       'X-Timezone': 'Asia/Shanghai',
       Accept: '*/*',
       'Accept-Encoding': 'gzip, deflate, br, zstd',
-      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+      'Accept-Language': 'system',
       'Cache-Control': 'no-cache',
       Pragma: 'no-cache',
-      'Sec-Ch-Ua': '"Chromium";v="144", "Not(A:Brand";v="8", "Google Chrome";v="144"',
+      'Sec-Ch-Ua': '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
       'Sec-Ch-Ua-Mobile': '?0',
       'Sec-Ch-Ua-Platform': '"Windows"',
       'Sec-Fetch-Dest': 'empty',
@@ -430,6 +433,16 @@ export class MimoAdapter {
     const conversationId = uuid(false)
     const msgId = uuid(false).slice(0, 32)
     const query = buildMimoQuery(request.messages)
+
+    console.log('[Mimo] Chat request:', {
+      conversationId,
+      msgId,
+      queryLength: query.length,
+      queryPreview: query.substring(0, 100) + (query.length > 100 ? '...' : ''),
+      model: request.model,
+      messageCount: request.messages.length,
+    })
+
     await this.saveConversation(conversationId)
 
     const modelLower = request.model.toLowerCase()
@@ -438,7 +451,7 @@ export class MimoAdapter {
       enableThinking = true
     }
 
-    const requestBody = {
+    const requestBody: any = {
       msgId,
       conversationId,
       query,
@@ -453,12 +466,22 @@ export class MimoAdapter {
       multiMedias: [],
     }
 
+    // Include previousDialogueId if continuing a conversation
+    if (request.previousDialogueId) {
+      requestBody.previousDialogueId = request.previousDialogueId
+    }
+
+    const headers = this.buildHeaders(serviceToken, userId, phToken)
+    console.log('[Mimo] Request body:', JSON.stringify(requestBody, null, 2))
+    console.log('[Mimo] Request headers:', JSON.stringify(headers, null, 2))
+    console.log('[Mimo] URL:', this.buildUrl('/open-apis/bot/chat', phToken))
+
     const response = await axios({
       method: 'POST',
       url: this.buildUrl('/open-apis/bot/chat', phToken),
       data: requestBody,
       responseType: 'stream',
-      headers: this.buildHeaders(serviceToken, userId, phToken),
+      headers,
     })
 
     return { response, conversationId, query }
@@ -487,7 +510,7 @@ export class MimoAdapter {
       {
         headers: {
           'Content-Type': 'application/json',
-          Cookie: `serviceToken=${serviceToken}; userId=${userId}; xiaomichatbot_ph=${phToken}`,
+          Cookie: `userId=${userId}; xiaomichatbot_serviceToken="${serviceToken}"; xiaomichatbot_ph="${phToken}"`,
           Origin: MIMO_API_BASE,
           Referer: `${MIMO_API_BASE}/`,
         },
@@ -531,7 +554,7 @@ export class MimoAdapter {
       {
         headers: {
           'Content-Type': 'application/json',
-          Cookie: `serviceToken=${serviceToken}; userId=${userId}; xiaomichatbot_ph=${phToken}`,
+          Cookie: `userId=${userId}; xiaomichatbot_serviceToken="${serviceToken}"; xiaomichatbot_ph="${phToken}"`,
           Origin: MIMO_API_BASE,
           Referer: `${MIMO_API_BASE}/`,
         },

@@ -42,8 +42,8 @@ export const mimoConfig: BuiltinProviderConfig = {
       label: 'Service Token',
       type: 'password',
       required: true,
-      placeholder: 'Enter serviceToken from Cookie',
-      helpText: 'Found in browser DevTools -> Application -> Cookies -> serviceToken',
+      placeholder: 'Enter xiaomichatbot_serviceToken from Cookie',
+      helpText: 'Found in browser DevTools -> Application -> Cookies -> xiaomichatbot_serviceToken',
     },
     {
       name: 'user_id',

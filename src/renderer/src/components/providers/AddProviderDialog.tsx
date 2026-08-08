@@ -114,15 +114,19 @@ function mapOAuthCredentials(providerId: string | undefined, credentials: Record
   if (providerId === 'mimo') {
     console.log('[mapOAuthCredentials] Processing Mimo credentials')
     const result: Record<string, string> = {}
-    
-    if (credentials['serviceToken']) {
+
+    // Check for new cookie name first, then old names
+    if (credentials['xiaomichatbot_serviceToken']) {
+      result['service_token'] = credentials['xiaomichatbot_serviceToken'].replace(/^"|"$/g, '')
+      console.log('[mapOAuthCredentials] Mapped xiaomichatbot_serviceToken -> service_token')
+    } else if (credentials['serviceToken']) {
       result['service_token'] = credentials['serviceToken']
       console.log('[mapOAuthCredentials] Mapped serviceToken -> service_token')
     } else if (credentials['service_token']) {
       result['service_token'] = credentials['service_token']
       console.log('[mapOAuthCredentials] Using existing service_token')
     }
-    
+
     if (credentials['userId']) {
       result['user_id'] = credentials['userId']
       console.log('[mapOAuthCredentials] Mapped userId -> user_id')
@@ -130,15 +134,15 @@ function mapOAuthCredentials(providerId: string | undefined, credentials: Record
       result['user_id'] = credentials['user_id']
       console.log('[mapOAuthCredentials] Using existing user_id')
     }
-    
+
     if (credentials['xiaomichatbot_ph']) {
-      result['ph_token'] = credentials['xiaomichatbot_ph']
+      result['ph_token'] = credentials['xiaomichatbot_ph'].replace(/^"|"$/g, '')
       console.log('[mapOAuthCredentials] Mapped xiaomichatbot_ph -> ph_token')
     } else if (credentials['ph_token']) {
       result['ph_token'] = credentials['ph_token']
       console.log('[mapOAuthCredentials] Using existing ph_token')
     }
-    
+
     console.log('[mapOAuthCredentials] Mimo result:', JSON.stringify(result, null, 2))
     return result
   }

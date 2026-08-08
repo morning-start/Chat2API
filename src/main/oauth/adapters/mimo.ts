@@ -43,13 +43,13 @@ export class MimoAdapter extends BaseOAuthAdapter {
   async loginWithCookies(providerId: string, cookies: Record<string, string>): Promise<OAuthResult> {
     this.emitProgress('pending', 'Validating cookies...')
 
-    const serviceToken = cookies['serviceToken'] || cookies['service_token']
+    const serviceToken = cookies['xiaomichatbot_serviceToken'] || cookies['serviceToken'] || cookies['service_token']
     const userId = cookies['userId'] || cookies['user_id']
     const phToken = cookies['xiaomichatbot_ph'] || cookies['ph_token']
 
     if (!serviceToken || !userId || !phToken) {
       const missing = []
-      if (!serviceToken) missing.push('serviceToken')
+      if (!serviceToken) missing.push('xiaomichatbot_serviceToken')
       if (!userId) missing.push('userId')
       if (!phToken) missing.push('xiaomichatbot_ph')
 
@@ -61,6 +61,10 @@ export class MimoAdapter extends BaseOAuthAdapter {
       }
     }
 
+    // Strip surrounding quotes if present
+    const cleanServiceToken = serviceToken.replace(/^"|"$/g, '')
+    const cleanPhToken = phToken.replace(/^"|"$/g, '')
+
     this.emitProgress('success', 'Cookie validation successful')
 
     return {
@@ -68,9 +72,9 @@ export class MimoAdapter extends BaseOAuthAdapter {
       providerId,
       providerType: 'mimo',
       credentials: {
-        service_token: serviceToken,
+        service_token: cleanServiceToken,
         user_id: userId,
-        ph_token: phToken,
+        ph_token: cleanPhToken,
       },
       accountInfo: {
         userId: userId,

@@ -378,7 +378,7 @@ export class OAuthManager extends EventEmitter {
 
         // For Mimo, we need all three tokens before validating
         if (providerType === 'mimo') {
-          const hasServiceToken = collectedTokens.serviceToken || collectedTokens.service_token
+          const hasServiceToken = collectedTokens.xiaomichatbot_serviceToken || collectedTokens.serviceToken || collectedTokens.service_token
           const hasUserId = collectedTokens.userId || collectedTokens.user_id
           const hasPhToken = collectedTokens.xiaomichatbot_ph || collectedTokens.ph_token
 
@@ -454,7 +454,7 @@ export class OAuthManager extends EventEmitter {
               console.log('[OAuthManager] MiniMax: Using token only (realUserID not found)')
             }
           } else if (providerType === 'mimo') {
-            const serviceToken = collectedTokens.serviceToken || collectedTokens.service_token
+            const serviceToken = collectedTokens.xiaomichatbot_serviceToken || collectedTokens.serviceToken || collectedTokens.service_token
             const userId = collectedTokens.userId || collectedTokens.user_id
             const phToken = collectedTokens.xiaomichatbot_ph || collectedTokens.ph_token
 
@@ -471,15 +471,19 @@ export class OAuthManager extends EventEmitter {
               return
             }
 
+            // Strip surrounding quotes if present
+            const cleanServiceToken = serviceToken.replace(/^"|"$/g, '')
+            const cleanPhToken = phToken.replace(/^"|"$/g, '')
+
             validationCredentials = {
-              service_token: serviceToken,
+              service_token: cleanServiceToken,
               user_id: userId,
-              ph_token: phToken,
+              ph_token: cleanPhToken,
             }
             finalCredentials = {
-              service_token: serviceToken,
+              service_token: cleanServiceToken,
               user_id: userId,
-              ph_token: phToken,
+              ph_token: cleanPhToken,
             }
             console.log('[OAuthManager] Mimo: Final credentials prepared:', Object.keys(finalCredentials))
           } else {
